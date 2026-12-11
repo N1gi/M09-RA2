@@ -3,6 +3,8 @@
 ## 1. Per què s’atura l’execució al cap d’un temps?
 Arriba un moment en la que tots els fils queden en wait(), llavors el programa no pot avancar perque no hi ha ningu que els desperti.
 
+## 2. Què passaria si en lloc de una probabilitat de 50%-50% fora de 70% (ferReserva)-30% (cancel·lar)? I si foren al revés les probabilitats? → Mostra la porció de codi modificada i la sortida resultant en cada un dels 2 casos
+
 ### 70 % reservar i 30 % cancel·lar
 
 Hi ha més intents de reserva i l’esdeveniment tendeix a estar més ple. A la prova hi va haver 20 reserves, 15 cancel·lacions i 7 intents de cancel·lar reserves inexistents.
