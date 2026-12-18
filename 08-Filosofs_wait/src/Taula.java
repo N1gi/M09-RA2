@@ -13,7 +13,7 @@ public class Taula {
         for (int i = 0; i < numFilosofs; i++) {
             Forquilla esquerra = forquilles.get(i);
             Forquilla dreta = forquilles.get((i + 1) % numFilosofs);
-            comensals.add(new Filosof("fil" + i, esquerra, dreta));
+            comensals.add(new Filosof(i, esquerra, dreta));
         }
     }
 
@@ -21,8 +21,8 @@ public class Taula {
         for (int i = 0; i < comensals.size(); i++) {
             Forquilla esquerra = forquilles.get(i);
             Forquilla dreta = forquilles.get((i + 1) % forquilles.size());
-            System.out.printf("Comensal:%s esq:%d dret:%d%n",
-                    comensals.get(i).getName(), esquerra.getNum(), dreta.getNum());
+            System.out.printf("Comensal:Fil%d esq:%d dret:%d%n",
+                    i, esquerra.getNum(), dreta.getNum());
         }
         System.out.println("----------------------------------");
     }

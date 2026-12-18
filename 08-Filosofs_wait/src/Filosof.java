@@ -23,29 +23,85 @@ public class Filosof extends Thread {
     }
 
     public void menjar() {
-        agafarForquilles();
-        System.out.printf("Fil%d menja%n", numComensal);
         try {
+            agafarForquilles();
+            System.out.printf("Fil%d menja%n", numComensal);
             Thread.sleep(1000 + random.nextInt(1000));
+            System.out.printf("Fil%d ha acabat de menjar%n", numComensal);
+            gana = 0;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return;
+        } finally {
+            deixarForquilles();
         }
-        System.out.printf("Fil%d ha acabat de menjar%n", numComensal);
-        gana = 0;
-        deixarForquilles();
+    }
+
+    private void agafarForquilles() throws InterruptedException {
+        boolean potMenjar = false;
+        while (!potMenjar) {
+            if (agafarForquillaEsquerra()) {
+                if (agafarForquillaDreta()) {
+                    potMenjar = true;
+                    System.out.printf("Fil%d té forquilles esq(%d) dreta(%d) i gana:%d%n",
+                            numComensal, forquillaEsquerra.getNum(), forquillaDreta.getNum(), gana);
+                } else {
+                    deixarForquilles(); 
+                }
+            }
+            
+            if (!potMenjar) {
+                gana++;
+                Thread.sleep(500 + random.nextInt(501));
+            }
+        }
+    }
+
+    private boolean agafarForquillaEsquerra() {
+        System.out.printf("Fil%d intenta agafar forquilla esquerra%n", numComensal);
+        synchronized (forquillaEsquerra) {
+            if (forquillaEsquerra.getPropietari() == Forquilla.LLIURE) {
+                forquillaEsquerra.setPropietari(numComensal);
+                return true;
+            }
+            System.out.printf("Fil%d espera forquilla esq en mans de:%d%n",
+                    numComensal, forquillaEsquerra.getPropietari());
+            return false;
+        }
+    }
+
+    private boolean agafarForquillaDreta() {
+        synchronized (forquillaDreta) {
+            if (forquillaDreta.getPropietari() == Forquilla.LLIURE) {
+                forquillaDreta.setPropietari(numComensal);
+                return true;
+            }
+            return false;
+        }
+    }
+
+    private void deixarForquilles() {
+        synchronized (forquillaDreta) {
+            if (forquillaDreta.getPropietari() == numComensal) {
+                forquillaDreta.setPropietari(Forquilla.LLIURE);
+                forquillaDreta.notifyAll(); 
+            }
+        }
+        synchronized (forquillaEsquerra) {
+            if (forquillaEsquerra.getPropietari() == numComensal) {
+                forquillaEsquerra.setPropietari(Forquilla.LLIURE);
+                forquillaEsquerra.notifyAll();
+            }
+        }
     }
 
 
     @Override
     public void run() {
-         try {
-            while (true) {
+        while (!isInterrupted()) {
+            menjar();
+            if (!isInterrupted()) {
                 pensar();
-                menjar();
             }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
         }
     }
 }
